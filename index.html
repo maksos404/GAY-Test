@@ -292,6 +292,14 @@
                 closeReaction();
             }
         });
-    </script>
+
+        const answerBtn = document.querySelector('.answer-btn');
+
+        btn.addEvenListener('click', () => {
+            gtag('event', 'answer_button_clicked');
+            console.log('Дані відправлено!');
+        });
+            
+            </script>
 </body>
 </html>
