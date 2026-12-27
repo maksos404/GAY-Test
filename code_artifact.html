@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ти гей? — Опитування року</title>
+    <!-- Підключення Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Підключення шрифту Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <!-- Підключення бібліотеки для конфетті -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        /* Базові налаштування шрифту */
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Анімований яскравий градієнтний фон */
+        .animated-bg {
+            background: linear-gradient(-45deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3, #5f27cd);
+            background-size: 400% 400%;
+            animation: gradientBG 12s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Ефект матового скла (Glassmorphism) */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Анімація появи модального вікна */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.75) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Плавне підстрибування для емодзі */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 2.5s ease-in-out infinite;
+        }
+
+        /* Стилі для кнопок відповідей */
+        .answer-btn {
+            background: rgba(255, 255, 255, 0.85);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .answer-btn:hover {
+            background: #ffffff;
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.2);
+        }
+        .answer-btn:active {
+            transform: translateY(0px) scale(0.97);
+        }
+    </style>
+</head>
+<body class="animated-bg min-h-screen w-full flex items-center justify-center p-4 sm:p-6 lg:p-8">
+
+    <!-- Головний контейнер / Скляна картка -->
+    <main id="question-card" class="glass-card w-full max-w-3xl rounded-3xl p-6 sm:p-10 text-center transition-all duration-300">
+        <!-- Бейдж зверху -->
+        <div class="inline-block px-4 py-1.5 mb-6 rounded-full bg-white/30 backdrop-blur-md border border-white/40 text-white font-semibold text-xs sm:text-sm tracking-wide uppercase shadow-sm">
+            ✨ Опитування тисячоліття ✨
+        </div>
+
+        <!-- Головне питання -->
+        <h1 class="text-4xl sm:text-6xl font-black text-white drop-shadow-md mb-8 tracking-tight">
+            Ти гей?
+        </h1>
+
+        <p class="text-white/90 text-sm sm:text-base font-medium mb-6 drop-shadow">
+            Обери свою долю (варіантів більше, ніж ти думав):
+        </p>
+
+        <!-- Адаптивна сітка для кнопок відповідей -->
+        <div id="options-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 w-full">
+            <!-- Кнопки генеруються через JavaScript для чистоти коду -->
+        </div>
+    </main>
+
+    <!-- Модальне вікно / Картка реакції (прихована за замовчуванням) -->
+    <div id="result-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+        <div class="glass-card bg-white/90 animate-pop w-full max-w-md rounded-3xl p-8 text-center shadow-2xl border-2 border-white">
+            <!-- Великий емодзі -->
+            <div id="reaction-emoji" class="text-7xl sm:text-8xl mb-4 animate-float select-none">
+                🎉
+            </div>
+
+            <!-- Обрана відповідь -->
+            <div class="inline-block px-3 py-1 mb-3 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs uppercase tracking-wider">
+                Ти обрав: <span id="selected-answer-text"></span>
+            </div>
+
+            <!-- Заголовок реакції -->
+            <h2 id="reaction-title" class="text-2xl sm:text-3xl font-black text-gray-900 mb-3 leading-tight">
+                Ого!
+            </h2>
+
+            <!-- Смішний опис реакції -->
+            <p id="reaction-message" class="text-gray-700 text-base sm:text-lg font-medium mb-8 leading-relaxed">
+                Це було неочікувано!
+            </p>
+
+            <!-- Кнопка "Спробувати ще раз" -->
+            <button id="retry-btn" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white font-bold text-lg shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer">
+                🔄 Спробувати ще раз
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Масив із точними варіантами відповідей, які замовив користувач, та жартівливими реакціями
+        const answers = [
+            {
+                label: "так",
+                emoji: "🏳️‍🌈",
+                title: "Повага за чесність!",
+                message: "Щирість — найкраща риса характеру. Тримай віртуальні обійми та салют із конфетті!"
+            },
+            {
+                label: "ні",
+                emoji: "😎",
+                title: "Прийнято!",
+                message: "Класична відповідь. Система зафіксувала ваш вибір, але підозрілий погляд залишився 👀"
+            },
+            {
+                label: "я українець",
+                emoji: "🇺🇦",
+                title: "НАШ СЛОН!",
+                message: "Це найсильніша відповідь у всесвіті. Всі інші питання автоматично анулюються! Слава Україні!"
+            },
+            {
+                label: "знаю",
+                emoji: "🧠",
+                title: "Він занадто багато знає...",
+                message: "Рівень самоусвідомлення: 9999 IQ. Можеш не продовжувати тест, ти вже переміг."
+            },
+            {
+                label: "мій батько",
+                emoji: "🧔‍♂️",
+                title: "Несподіваний поворот!",
+                message: "Сподіваємось, він хоча б повернувся з хлібом перед тим, як ти натиснув цю кнопку."
+            },
+            {
+                label: "моя мати",
+                emoji: "👩",
+                title: "ЙОЙ!",
+                message: "Мамі краще не показувати це опитування, бо вечірня розмова буде дуже довгою..."
+            },
+            {
+                label: "мій брат",
+                emoji: "👦",
+                title: "Класична підстава!",
+                message: "Справжня братерська любов — це перевести всі стрілки на брата. Респект!"
+            },
+            {
+                label: "моя сестра",
+                emoji: "👧",
+                title: "Сімейні інтриги!",
+                message: "Здається, сьогодні хтось отримає тапком по голові за наклеп на сестру."
+            },
+            {
+                label: "я вівця",
+                emoji: "🐑",
+                title: "Бе-е-езумний вибір!",
+                message: "Ну що ж, головне — триматися отари і не загубитися на полонині. Смачної травички!"
+            },
+            {
+                label: "моя собака дома",
+                emoji: "🐶",
+                title: "Головне, що вдома!",
+                message: "Ми раді за песика, але як це стосується питання? Плюс бал за винахідливість!"
+            },
+            {
+                label: "міньони",
+                emoji: "🍌",
+                title: "БАНАНААА!",
+                message: "Грю точно схвалив би таку відповідь. Жовта армія вже виїхала на підтримку!"
+            },
+            {
+                label: "в чужій шкурі",
+                emoji: "🦎",
+                title: "Режим хамелеона активовано!",
+                message: "Цікавий спосіб ухилитися від прямої відповіді. Хто ти сьогодні насправді?"
+            },
+            {
+                label: "я фурри",
+                emoji: "🦊",
+                title: "Уву! (UwU)",
+                message: "Пухнастий костюмчик уже готовий? Інтернет це запам'ятає назавжди!"
+            },
+            {
+                label: "я фура",
+                emoji: "🚛",
+                title: "БІП-БІП!",
+                message: "Далекобійник 80-го рівня! Бажаємо рівної дороги, повного баку і ні цвяха, ні жезла!"
+            }
+        ];
+
+        // Отримання DOM-елементів
+        const optionsGrid = document.getElementById('options-grid');
+        const resultModal = document.getElementById('result-modal');
+        const reactionEmoji = document.getElementById('reaction-emoji');
+        const selectedAnswerText = document.getElementById('selected-answer-text');
+        const reactionTitle = document.getElementById('reaction-title');
+        const reactionMessage = document.getElementById('reaction-message');
+        const retryBtn = document.getElementById('retry-btn');
+
+        // Функція запуску яскравого конфетті
+        function fireConfetti() {
+            if (typeof confetti === 'function') {
+                const count = 180;
+                const defaults = { origin: { y: 0.65 } };
+
+                function fire(particleRatio, opts) {
+                    confetti(Object.assign({}, defaults, opts, {
+                        particleCount: Math.floor(count * particleRatio)
+                    }));
+                }
+
+                fire(0.25, { spread: 26, startVelocity: 55 });
+                fire(0.2, { spread: 60 });
+                fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8 });
+                fire(0.1, { spread: 120, startVelocity: 25, decay: 0.92, scalar: 1.2 });
+                fire(0.1, { spread: 120, startVelocity: 45 });
+            }
+        }
+
+        // Функція відображення реакції
+        function showReaction(item) {
+            reactionEmoji.textContent = item.emoji;
+            selectedAnswerText.textContent = item.label;
+            reactionTitle.textContent = item.title;
+            reactionMessage.textContent = item.message;
+
+            resultModal.classList.remove('hidden');
+            resultModal.classList.add('flex');
+
+            fireConfetti();
+        }
+
+        // Функція закриття модального вікна
+        function closeReaction() {
+            resultModal.classList.add('hidden');
+            resultModal.classList.remove('flex');
+        }
+
+        // Динамічне створення кнопок для всіх 14 варіантів
+        answers.forEach(item => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = item.label;
+            btn.className = 'answer-btn rounded-2xl py-3.5 px-3 text-gray-800 font-bold text-sm sm:text-base shadow-md border border-white/60 cursor-pointer break-words';
+            
+            btn.addEventListener('click', () => {
+                showReaction(item);
+            });
+
+            optionsGrid.appendChild(btn);
+        });
+
+        // Обробник кнопки "Спробувати ще раз"
+        retryBtn.addEventListener('click', closeReaction);
+
+        // Закриття модального вікна при кліку на фон
+        resultModal.addEventListener('click', (e) => {
+            if (e.target === resultModal) {
+                closeReaction();
+            }
+        });
+    </script>
+</body>
+</html>
